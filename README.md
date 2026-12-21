@@ -3,8 +3,9 @@
 **Accessible video-call intercom, vibration/SOS alert, and hand-gesture recognition system tailored for Deaf and hard-of-hearing individuals.**
 
 [![License: LGPL v2.1](https://img.shields.io/badge/License-LGPL_v2.1-blue.svg)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-> **Project status:** heliXom combines software and hardware components originally developed by **Team-V** (including Smart India Hackathon work). The repository is currently being consolidated to make setup, security, and open-source contributions easier. Planned/associated web interface domain: `Meet.risg.in` · Project blog: [blog.risg.in](https://blog.risg.in/).
+> **Project status:** heliXom combines software and hardware components originally developed by **Team-V** (including Smart India Hackathon work). Planned/associated web interface domain: `Meet.risg.in` · Project blog: [blog.risg.in](https://blog.risg.in/).
 
 ## Table of Contents
 
@@ -13,6 +14,7 @@
 - [Repository Structure](#repository-structure)
 - [Technologies](#technologies)
 - [Getting Started](#getting-started)
+- [Environment Configuration](#environment-configuration)
 - [Accessibility & Security](#accessibility--security)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
@@ -33,37 +35,57 @@ heliXom helps Deaf and hard-of-hearing users communicate reliably in homes, offi
 - Real-time video-based communication designed for sign language users
 - Vibration and SOS alert hardware integration via Arduino
 - Webcam-based hand-gesture detection and sign-to-text experimentation
-- Multiple web interfaces and prototypes (static HTML/CSS, React + Vite, Django, and Node/Firebase signaling)
+- Demo gesture videos in [`docs/demo-videos/`](docs/demo-videos/)
+- Clean modular structure across `apps/`, `ml/`, `hardware/`, and `docs/`
 
 ## Repository Structure
 
-> **Note:** Several prototypes and backup archives currently coexist while we consolidate the repository into a cleaner layout. Please check before opening large refactors.
+See [docs/STRUCTURE.md](docs/STRUCTURE.md) for the complete migration map from earlier folder names.
 
-| Path | Description |
-| ---- | ----------- |
-| `Python Script/` | Hand-gesture recognition entry script (`main.py`) |
-| `Arduino Script/` | Arduino sketch and Python serial control script (`arduino control.py`) |
-| `fingerdeaf/` | Hand-tracking, camera, Node signaling (`server.js`, `signaling-server.js`), and Firebase/OAuth prototypes |
-| `DataBase/`, `Emotions/`, `english/`, `final/` | Gesture/emotion datasets, models, and experimental scripts |
-| `SIH react (2)/SIH react/sih/` | React + Vite frontend prototype |
-| `videocall/heliXom/` | Django video-call backend prototype |
-| `comming soon/` | Firebase Hosting landing page |
-| `LOGIN PAGE/`, `Website Content/`, `index/` | Static HTML/CSS pages and earlier frontend prototypes |
+```text
+heliXom/
+├── .github/                  # Issue & PR templates, FUNDING.yml, CI workflows
+├── apps/
+│   ├── web/                  # Canonical Vite + React video-call UI (ZegoCloud)
+│   ├── intercom-django/      # Canonical Django video-call intercom backend
+│   ├── google-oauth/         # React Google OAuth / WebRTC prototype
+│   ├── signaling-node/       # Express OAuth verification, Socket.IO signaling & Firebase helpers
+│   ├── landing/              # Firebase Hosting landing page
+│   └── static-prototypes/    # Standalone HTML/CSS login and legacy prototypes
+├── ml/
+│   ├── gesture_recognition/  # OpenCV + MediaPipe hand-tracking scripts
+│   ├── sign_to_text/         # Alphabet, English, and final sign-to-text models & scripts
+│   ├── emotions/             # Emotion gesture dataset and Keras model
+│   └── datasets/             # Legacy sign-to-text v1 dataset (A–C)
+├── hardware/
+│   └── arduino/              # Ultrasonic/SOS Arduino sketch & Python serial controller
+├── docs/
+│   ├── demo-videos/          # Gesture demo clips (A–G Final.mp4)
+│   └── STRUCTURE.md          # Legacy-to-new directory mapping
+├── .env.example              # Index of app-level environment templates
+├── requirements.txt          # Python dependencies across ML, hardware & Django
+├── ACCESSIBILITY.md
+├── CHANGELOG.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── LICENSE
+└── SECURITY.md
+```
 
 ## Technologies
 
-- **Computer Vision & ML:** Python 3, OpenCV, MediaPipe
-- **Hardware:** Arduino IDE, serial communication (Python ↔ Arduino)
-- **Web & Video Call:** HTML/CSS, JavaScript, React + Vite, Django, Node.js
-- **Auth / Hosting:** Firebase (configuration should be supplied via environment variables)
+- **Computer Vision & ML:** Python 3, OpenCV, MediaPipe, cvzone, NumPy, Pillow, Keras models
+- **Hardware:** Arduino IDE, PySerial (Python ↔ Arduino)
+- **Web & Video Call:** React + Vite, Django 5.1, Node.js, Express, Socket.IO, ZegoCloud UIKit
+- **Auth & Hosting:** Firebase Auth/Analytics/Hosting, Google OAuth 2.0
 
 ## Getting Started
 
 ### Prerequisites
 
 - Git
-- Python 3.x (with `pip`)
-- Node.js & npm (for the React / Node components)
+- Python 3.10+ (with `pip`)
+- Node.js 18+ & npm
 - Arduino IDE (for uploading the sensor/alert sketch)
 
 ### 1. Clone the repository
@@ -73,54 +95,76 @@ git clone https://github.com/erpranjalmishra/heliXom.git
 cd heliXom
 ```
 
-### 2. Python gesture recognition script
-
-> A consolidated `requirements.txt` is planned as part of the repository cleanup.
+### 2. Python environment & gesture recognition
 
 ```bash
-pip install opencv-python mediapipe
-python "Python Script/main.py"
+python -m venv .venv
+# Windows: .venv\Scripts\activate  |  macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python ml/gesture_recognition/main.py
+```
+
+For the sign-to-text scripts, run them from inside their respective directory so relative `Model/` and `Data/` paths resolve cleanly:
+
+```bash
+cd ml/sign_to_text/alphabet
+python testing.py
 ```
 
 ### 3. Arduino hardware setup
 
-1. Open the Arduino IDE and load the sketch inside `Arduino Script/`.
-2. Connect your Arduino board, select the board and serial port, and upload the sketch.
-3. Run `python "Arduino Script/arduino control.py"` as needed for Python-to-Arduino communication.
+1. Open `hardware/arduino/sensor_intercom.ino` in the Arduino IDE.
+2. Connect your Arduino board, select the board and port, and upload the sketch.
+3. Update the serial port in `hardware/arduino/arduino_control.py` (default `COM5`) and run:
+   ```bash
+   python hardware/arduino/arduino_control.py
+   ```
 
-### 4. React frontend prototype
+### 4. React + Vite frontend (`apps/web`)
 
 ```bash
-cd "SIH react (2)/SIH react/sih"
+cd apps/web
+cp .env.example .env   # Fill in your ZegoCloud credentials
 npm install
 npm run dev
 ```
 
-### 5. Django video-call prototype
+### 5. Django video-call backend (`apps/intercom-django`)
 
 ```bash
-cd videocall/heliXom
+cd apps/intercom-django
+cp .env.example .env   # Optional for local dev; required for production
 python manage.py runserver
 ```
 
-> Install Django and any required Python packages in a virtual environment before running `manage.py`. Do not commit local `db.sqlite3` files.
+### 6. Other apps & prototypes
 
-### 6. Static pages
+- **Node signaling / OAuth:** `apps/signaling-node/` (see `apps/signaling-node/.env.example`)
+- **Google OAuth prototype:** `apps/google-oauth/` (`npm install && npm start`)
+- **Firebase Hosting landing page:** `apps/landing/`
+- **Static HTML prototypes:** `apps/static-prototypes/`
 
-Open `Website Content/Index.html` (or `index.html`) directly in a web browser to preview the static web UI.
+## Environment Configuration
+
+Hardcoded secrets have been replaced with environment variables. See [`.env.example`](.env.example) and the per-app templates:
+
+- `apps/web/.env.example`
+- `apps/intercom-django/.env.example`
+- `apps/signaling-node/.env.example`
+
+> **Production note:** Generate ZegoCloud Kit Tokens on a secure backend server rather than shipping `VITE_ZEGO_SERVER_SECRET` in client-side bundles.
 
 ## Accessibility & Security
 
 - **Accessibility:** Read [ACCESSIBILITY.md](ACCESSIBILITY.md) for design goals and how to report accessibility barriers.
-- **Security:** Do **not** commit API keys, `.env` files, or credentials. To report vulnerabilities privately, follow [SECURITY.md](SECURITY.md).
+- **Security:** Never commit API keys, `.env` files, or credentials. To report vulnerabilities privately, follow [SECURITY.md](SECURITY.md).
 
 ## Roadmap
 
-- Consolidate duplicate React/Django/HTML folders into a clean layout (`apps/`, `ml/`, `hardware/`, `docs/`)
-- Remove committed `.rar`/`.zip` backups, `__pycache__/`, `.vscode/`, and `db.sqlite3` artifacts (after verifying nothing unique is lost)
-- Move hardcoded Firebase configuration to environment variables and `.env.example`
-- Add `requirements.txt`, automated tests, and GitHub Actions CI checks
-- Resolve open dependency vulnerability alerts
+- Move large datasets and demo videos to Git LFS or GitHub Releases to keep the Git clone lightweight
+- Migrate `apps/google-oauth/` off deprecated `react-scripts` (Create React App) to Vite
+- Replace client-side ZegoCloud test token generation with a backend token endpoint
+- Add unit tests, accessibility checks, and hardware wiring diagrams in `docs/`
 
 ## Contributing
 

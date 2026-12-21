@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { ZegoUIKitPrebuilt } from "@zegocloud/zego-uikit-prebuilt";
 import { useParams } from "react-router-dom";
 
@@ -6,48 +6,66 @@ const Room = () => {
   const { id } = useParams();
   const meetingContainerRef = useRef(null);
 
+  const appID = Number(import.meta.env.VITE_ZEGO_APP_ID);
+  const serverSecret = import.meta.env.VITE_ZEGO_SERVER_SECRET;
+  const isConfigured = Number.isFinite(appID) && appID > 0 && Boolean(serverSecret);
+
   useEffect(() => {
+    if (!isConfigured || !meetingContainerRef.current) {
+      return;
+    }
+
     const myMeeting = async () => {
-      // generate Kit Token
-      const appID = 533644526;
-      const serverSecret = "38927f1202c037031666196ba8274162";
+      // WARNING: generateKitTokenForTest is for local prototyping only.
+      // In production, generate Kit Tokens on a secure backend server so
+      // serverSecret is never shipped to the browser.
       const kitToken = ZegoUIKitPrebuilt.generateKitTokenForTest(
         appID,
         serverSecret,
         id,
         Date.now().toString(),
-        "CodingMaster"
+        "heliXom User"
       );
 
-      // Create instance object from Kit Token.
       const zp = ZegoUIKitPrebuilt.create(kitToken);
 
-      // Start the call
       zp.joinRoom({
-        container: meetingContainerRef.current, // Correct reference to the DOM element
+        container: meetingContainerRef.current,
         sharedLinks: [
           {
             name: "Personal link",
-            url: `http://localhost:5173/room/${id}`,
+            url: `${window.location.origin}/room/${id}`,
           },
         ],
         scenario: {
-          mode: ZegoUIKitPrebuilt.OneONoneCall, // Correct mode for 1-on-1 calls
+          mode: ZegoUIKitPrebuilt.OneONoneCall,
         },
       });
     };
 
     myMeeting();
-  }, [id]); // Correct dependency array
+  }, [id, appID, serverSecret, isConfigured]);
+
+  if (!isConfigured) {
+    return (
+      <div style={{ padding: "2rem", fontFamily: "sans-serif" }}>
+        <h2>Video call not configured</h2>
+        <p>
+          Copy <code>apps/web/.env.example</code> to <code>apps/web/.env</code>{" "}
+          and set <code>VITE_ZEGO_APP_ID</code> and{" "}
+          <code>VITE_ZEGO_SERVER_SECRET</code> to start a call.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div
       className="myCallContainer"
-      ref={meetingContainerRef} // Correct ref usage
+      ref={meetingContainerRef}
       style={{ width: "100vw", height: "100vh" }}
     ></div>
   );
 };
 
 export default Room;
-
