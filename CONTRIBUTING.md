@@ -2,25 +2,26 @@
 
 Thank you for your interest in contributing to **heliXom** — an open-source video call intercom, sensor/SOS alert, and hand-gesture recognition project built for Deaf and hard-of-hearing individuals.
 
-Contributions of all kinds are welcome: bug fixes, accessibility improvements, documentation, hardware notes, tests, and cleanup.
+Contributions of all kinds are welcome: bug fixes, accessibility improvements, documentation, hardware notes, tests, and refactors.
 
 ## Code of Conduct
 
 By participating in this project, you agree to abide by our [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Current Project Layout
+## Project Layout
 
-This repository is undergoing active reorganization. Today, the main components live in:
-
-- `Python Script/` — Hand-gesture recognition entry script (`main.py`)
-- `Arduino Script/` — Arduino sketch and Python serial control script
-- `fingerdeaf/` — WebRTC/signaling, camera, hand-tracking, and Firebase-related scripts
-- `DataBase/`, `Emotions/`, `english/`, `final/` — ML datasets, models, and gesture/emotion experiments
-- `SIH react (2)/SIH react/sih/` — React + Vite frontend
-- `videocall/heliXom/` — Django video-call backend
-- `comming soon/` — Firebase hosting landing page
-
-If you are unsure which duplicate directory to edit, please open an issue before submitting a large pull request.
+- `apps/web/` — Canonical Vite + React video-call frontend
+- `apps/intercom-django/` — Canonical Django video-call backend
+- `apps/google-oauth/` — React Google OAuth / WebRTC prototype
+- `apps/signaling-node/` — Express OAuth verification, Socket.IO signaling, and Firebase helpers
+- `apps/landing/` — Firebase Hosting landing page
+- `apps/static-prototypes/` — Static HTML/CSS login and legacy prototypes
+- `ml/gesture_recognition/` — OpenCV + MediaPipe hand-tracking scripts
+- `ml/sign_to_text/` — Alphabet, English, and final sign-to-text models and scripts
+- `ml/emotions/` — Emotion gesture dataset and model
+- `ml/datasets/` — Legacy datasets
+- `hardware/arduino/` — Arduino sketch and Python serial controller
+- `docs/` — Documentation, structure map (`STRUCTURE.md`), and demo videos
 
 ## How to Contribute
 
@@ -34,7 +35,7 @@ If you are unsure which duplicate directory to edit, please open an issue before
    ```
    Use clear branch prefixes such as `feat/`, `fix/`, `docs/`, `chore/`, or `a11y/`.
 4. **Make focused, minimal changes** that address one issue or task per PR.
-5. **Test your changes** locally against the affected component (Python, Arduino, React, Django, or Node).
+5. **Test your changes** locally against the affected component (`apps/web`, `apps/intercom-django`, `ml/`, or `hardware/`).
 6. **Commit with clear messages** (Conventional Commits style is preferred, e.g. `fix: handle missing webcam gracefully`).
 7. **Push your branch and open a Pull Request** against `main`, filling out the [Pull Request template](.github/PULL_REQUEST_TEMPLATE.md).
 
@@ -42,10 +43,10 @@ If you are unsure which duplicate directory to edit, please open an issue before
 
 Please do **not** commit:
 
-- API keys, tokens, passwords, service-account JSON files, or `.env` files (use environment variables and `.env.example` instead)
+- API keys, tokens, passwords, service-account JSON files, or `.env` files (use `.env.example` templates instead)
 - Compressed archives (`.zip`, `.rar`, `.7z`, `.tar.gz`)
 - Build caches, IDE folders, or local databases (`__pycache__/`, `*.pyc`, `node_modules/`, `.vscode/`, `db.sqlite3`, `*.lnk`)
-- Large datasets or trained binary models (discuss GitHub Releases or external hosting in an issue first)
+- New large datasets or trained binary models (discuss GitHub Releases or Git LFS in an issue first)
 
 ## Reporting Bugs & Requesting Features
 

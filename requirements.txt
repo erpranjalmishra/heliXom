@@ -1,0 +1,20 @@
+# Core Python dependencies across heliXom components.
+# Note: Some ML scripts target TensorFlow/Keras models (e.g., via cvzone).
+# Adjust versions as needed for your local Python environment.
+
+# Computer vision & gesture recognition
+opencv-python>=4.9.0
+mediapipe>=0.10.9
+cvzone>=1.6.1
+numpy>=1.26.0
+Pillow>=10.3.0
+
+# Text-to-speech & audio playback (sign-to-text demos)
+gTTS>=2.5.1
+pygame>=2.5.2
+
+# Arduino serial communication
+pyserial>=3.5
+
+# Django video-call intercom backend (apps/intercom-django)
+Django>=5.1.1,<5.2
